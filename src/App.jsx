@@ -18,6 +18,7 @@ import Updates from "./pages/Updates";
 import Settings from "./pages/Settings";
 
 import Sidebar from "./components/Sidebar";
+import AdminNotice from "./components/AdminNotice";
 
 import "./App.css";
 
@@ -27,6 +28,11 @@ export default function App() {
   ========================================================= */
 
   const [user, setUser] = useState(undefined);
+  const [adminState, setAdminState] = useState({
+    status: "idle", // "idle" | "checking" | "admin" | "denied"
+    error: "",
+  });
+  const [adminCheckKey, setAdminCheckKey] = useState(0);
 
   /* =========================================================
      NAVIGATION
@@ -69,6 +75,43 @@ export default function App() {
 
     return unsubscribe;
   }, []);
+
+  /* =========================================================
+     ADMIN ROLE SUBSCRIPTION
+  ========================================================= */
+
+  useEffect(() => {
+    if (!user) {
+      setAdminState({ status: "idle", error: "" });
+      return;
+    }
+
+    setAdminState({ status: "checking", error: "" });
+    const adminRef = ref(db, `admins/${user.uid}`);
+
+    const unsubscribe = onValue(
+      adminRef,
+      (snapshot) => {
+        const data = snapshot.val();
+        if (data && data.role === "admin") {
+          setAdminState({ status: "admin", error: "" });
+        } else {
+          setAdminState({ status: "denied", error: "" });
+        }
+      },
+      (error) => {
+        console.error("Failed to verify admin role:", error);
+        setAdminState({
+          status: "denied",
+          error:
+            error?.message ||
+            "Unable to verify admin role in Firebase Realtime Database.",
+        });
+      }
+    );
+
+    return unsubscribe;
+  }, [user, adminCheckKey]);
 
   /* =========================================================
      SLIDER REALTIME SUBSCRIPTION (Publicly accessible)
@@ -195,6 +238,39 @@ export default function App() {
   // Admin pages (requires authentication)
   if (!user) {
     return <Login onBackToHome={() => setPage("home")} />;
+  }
+
+  // Wait while checking admin role
+  if (adminState.status === "checking" || adminState.status === "idle") {
+    return (
+      <div className="loading-screen">
+        <div className="loading-content">
+          <div className="loading-logo">
+            M
+          </div>
+          <span>
+            Verifying admin access...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show notice only when signed-in user does not have role === "admin"
+  if (adminState.status !== "admin") {
+    return (
+      <AdminNotice
+        user={user}
+        error={adminState.error}
+        checking={adminState.status === "checking"}
+        onRecheck={() => setAdminCheckKey((k) => k + 1)}
+        onBackToHome={() => setPage("home")}
+        onLogout={() => {
+          logout();
+          setPage("home");
+        }}
+      />
+    );
   }
 
   return (

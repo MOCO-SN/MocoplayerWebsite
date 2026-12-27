@@ -301,6 +301,150 @@ button:disabled {
 }
 
 /* =====================================================
+   ADMIN ACCESS NOTICE
+===================================================== */
+
+.notice-card {
+  width: min(500px, 100%);
+  text-align: center;
+}
+
+.notice-icon-wrap {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid #fde68a;
+}
+
+.notice-eyebrow {
+  color: #b45309;
+  justify-content: center;
+}
+
+.notice-title {
+  font-size: 28px !important;
+  margin: 8px 0 10px !important;
+}
+
+.notice-desc {
+  margin: 0 0 22px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.notice-account-box {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.notice-account-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notice-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.notice-account-row strong {
+  font-size: 13.5px;
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.notice-uid-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-uid {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--color-text-secondary);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+
+.notice-copy-btn:hover {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.notice-help-box {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-primary-border);
+  color: #1e40af;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.notice-help-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 1px 5px;
+  border-radius: 5px;
+  word-break: break-all;
+}
+
+.notice-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.notice-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* =====================================================
    SHARED BUTTONS
 ===================================================== */
 
