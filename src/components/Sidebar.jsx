@@ -1,5 +1,4 @@
 import React from "react";
-
 import {
   Home,
   Image,
@@ -7,10 +6,9 @@ import {
   LogOut,
   Settings,
   RefreshCw,
-  Shield,
 } from "lucide-react";
 
-export default function Sidebar({ page, setPage, onLogout }) {
+export default function Sidebar({ page, setPage, onLogout, user }) {
   const items = [
     {
       id: "home",
@@ -37,50 +35,65 @@ export default function Sidebar({ page, setPage, onLogout }) {
       label: "Settings",
       icon: Settings,
     },
-    {
-      id: "privacy",
-      label: "Privacy Policy",
-      icon: Shield,
-    },
   ];
+
+  const initials = (user?.displayName || user?.email || "A")
+    .charAt(0)
+    .toUpperCase();
 
   return (
     <aside className="sidebar">
       <div className="brand">
         <img src="/mocoplayer.png" alt="Moco Player" className="brand-mark" />
-
         <div>
           <strong>Moco Player</strong>
-          <span>Manager</span>
+          <span>Admin Manager</span>
         </div>
       </div>
 
-      <nav>
+      <nav aria-label="Admin navigation">
         {items.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
-            className={
-              page === id
-                ? "nav-item active"
-                : "nav-item"
-            }
+            className={page === id ? "nav-item active" : "nav-item"}
             onClick={() => setPage(id)}
           >
-            <Icon size={19} />
+            <Icon size={18} />
             <span>{label}</span>
           </button>
         ))}
       </nav>
 
-      <button
-        type="button"
-        className="nav-item logout"
-        onClick={onLogout}
-      >
-        <LogOut size={19} />
-        <span>Logout</span>
-      </button>
+      <div className="sidebar-footer">
+        {user && (
+          <div className="sidebar-user">
+            {user.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user.displayName || "Admin"}
+                className="sidebar-avatar"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="sidebar-avatar-fallback">{initials}</div>
+            )}
+            <div className="sidebar-user-info">
+              <strong>{user.displayName || "Administrator"}</strong>
+              <span>{user.email || "Google Account"}</span>
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="nav-item logout"
+          onClick={onLogout}
+        >
+          <LogOut size={18} />
+          <span>Sign out</span>
+        </button>
+      </div>
     </aside>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   Shield,
   ArrowLeft,
@@ -10,205 +10,31 @@ import {
   CheckCircle2,
   Mail,
   FileText,
-  Menu,
-  X,
-  Smartphone,
-  Sliders as SlidersIcon,
-  Download,
-  RefreshCw,
 } from "lucide-react";
+import TopNav from "../components/TopNav";
+import Footer from "../components/Footer";
 import "./Home.css";
 
 export default function PrivacyPolicy({ user, setPage }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
-
-  const navigateToHomeSection = (sectionId) => {
-    setMobileMenuOpen(false);
-    setPage("home");
-    setTimeout(() => {
-      if (sectionId === "home") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
-        }
-      }
-    }, 60);
-  };
 
   return (
     <div className="home-container">
       {/* BACKGROUND DECORATIONS */}
       <div className="bg-glow bg-glow-1" />
       <div className="bg-glow bg-glow-2" />
-      <div className="bg-glow bg-glow-3" />
+      <div className="home-grid-bg" />
 
       {/* =====================================================
-          FIXED HEADER (DOCK)
+          TOP NAVIGATION
       ===================================================== */}
-      <header className="home-header">
-        <div
-          className="header-logo"
-          onClick={() => navigateToHomeSection("home")}
-          style={{ cursor: "pointer" }}
-        >
-          <img src="/mocoplayer.png" alt="Moco Player" className="logo-box" />
-          <span className="brand-name">Moco Player</span>
-        </div>
-
-        <nav className="header-nav">
-          <button
-            type="button"
-            className="nav-link-btn"
-            onClick={() => navigateToHomeSection("home")}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            className="nav-link-btn"
-            onClick={() => navigateToHomeSection("features")}
-          >
-            Features
-          </button>
-          <button
-            type="button"
-            className="nav-link-btn"
-            onClick={() => navigateToHomeSection("download")}
-          >
-            Download
-          </button>
-          <button
-            type="button"
-            className="nav-link-btn"
-            onClick={() => navigateToHomeSection("changelog")}
-          >
-            Updates
-          </button>
-          <button
-            type="button"
-            className="nav-link-btn active"
-            style={{ color: "var(--color-primary)", fontWeight: 700 }}
-          >
-            Privacy Policy
-          </button>
-        </nav>
-
-        <div className="header-actions">
-          {user ? (
-            <button
-              onClick={() => setPage("dashboard")}
-              className="glass-btn primary"
-            >
-              Dashboard
-            </button>
-          ) : (
-            <button
-              onClick={() => setPage("login")}
-              className="glass-btn primary"
-            >
-              <Lock size={14} />
-              <span>Admin Login</span>
-            </button>
-          )}
-          {/* MOBILE MENU TOGGLE */}
-          <button
-            type="button"
-            className="mobile-menu-toggle"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </header>
-
-      {/* MOBILE DROPDOWN DOCK MENU */}
-      {mobileMenuOpen && (
-        <div
-          className="mobile-dock-overlay"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div
-            className="mobile-dock-dropdown"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="mobile-nav-item"
-              onClick={() => navigateToHomeSection("home")}
-            >
-              <Smartphone size={16} />
-              <span>Home</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-nav-item"
-              onClick={() => navigateToHomeSection("features")}
-            >
-              <SlidersIcon size={16} />
-              <span>Features</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-nav-item"
-              onClick={() => navigateToHomeSection("download")}
-            >
-              <Download size={16} />
-              <span>Download</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-nav-item"
-              onClick={() => navigateToHomeSection("changelog")}
-            >
-              <RefreshCw size={16} />
-              <span>Updates</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-nav-item active"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Shield size={16} />
-              <span>Privacy Policy</span>
-            </button>
-
-            <div className="mobile-nav-divider" />
-
-            {user ? (
-              <button
-                type="button"
-                className="mobile-nav-item"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setPage("dashboard");
-                }}
-              >
-                <Lock size={16} />
-                <span>Dashboard</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="mobile-nav-item"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setPage("login");
-                }}
-              >
-                <Lock size={16} />
-                <span>Admin Login</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      <TopNav
+        user={user}
+        setPage={setPage}
+        isPrivacyPage
+      />
 
       {/* =====================================================
           PRIVACY POLICY CONTENT
@@ -406,53 +232,10 @@ export default function PrivacyPolicy({ user, setPage }) {
       {/* =====================================================
           FOOTER
       ===================================================== */}
-      <footer className="home-footer">
-        <div className="footer-content">
-          <div
-            className="footer-brand"
-            onClick={() => setPage("home")}
-            style={{ cursor: "pointer" }}
-          >
-            <img src="/mocoplayer.png" alt="Moco Player" className="logo-box" />
-            <span>Moco Player</span>
-          </div>
-
-          <p className="footer-copyright">
-            © {new Date().getFullYear()} Moco Player. Made for high quality streaming.
-          </p>
-
-          <div className="footer-links">
-            <button
-              type="button"
-              className="admin-footer-link"
-              onClick={() => setPage("home")}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              className="admin-footer-link"
-              onClick={() => navigateToHomeSection("features")}
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              className="admin-footer-link"
-              onClick={() => navigateToHomeSection("download")}
-            >
-              Download
-            </button>
-            <button
-              type="button"
-              className="admin-footer-link"
-              onClick={() => setPage("login")}
-            >
-              Admin Access
-            </button>
-          </div>
-        </div>
-      </footer>
+      <Footer
+        user={user}
+        setPage={setPage}
+      />
     </div>
   );
 }

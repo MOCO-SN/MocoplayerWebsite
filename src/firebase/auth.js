@@ -1,8 +1,13 @@
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 
-export async function login(email, password) {
-  return signInWithEmailAndPassword(auth, email.trim(), password);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: "select_account",
+});
+
+export async function loginWithGoogle() {
+  return signInWithPopup(auth, googleProvider);
 }
 
 export async function logout() {

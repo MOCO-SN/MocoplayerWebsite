@@ -2,114 +2,268 @@ import React from "react";
 import {
   Image,
   CheckCircle2,
-  Radio,
-  Eye,
   RefreshCw,
-  Download,
-  Info,
+  Tag,
+  ArrowRight,
+  ExternalLink,
+  Settings,
+  Plus,
+  Package,
+  Sparkles,
 } from "lucide-react";
 
-export default function Dashboard({ sliders = [], updates = [] }) {
-  const activeSliders = sliders.filter((s) => s.active).length;
+export default function Dashboard({
+  sliders = [],
+  updates = [],
+  user,
+  setPage,
+}) {
+  const activeSlidersList = sliders.filter((s) => s.active);
+  const activeSliders = activeSlidersList.length;
   const totalUpdates = updates.length;
   const activeUpdates = updates.filter((u) => u.active !== false).length;
-  const latestVersion = updates.length > 0 ? updates[0].version : "—";
+  const latestRelease = updates.length > 0 ? updates[0] : null;
+  const firstName =
+    user?.displayName?.split(" ")[0] ||
+    user?.email?.split("@")[0] ||
+    "Admin";
 
   return (
-    <>
-      <div className="page-heading">
+    <div className="dashboard-view">
+      {/* HERO WELCOME BANNER */}
+      <div className="dashboard-hero">
         <div>
-          <span className="eyebrow">MOCO PLAYER</span>
-          <h1>Dashboard</h1>
-          <p>Overview of your remote content and app updates.</p>
+          <div className="dashboard-hero-eyebrow">
+            <Sparkles size={12} />
+            <span>Moco Player Manager</span>
+          </div>
+          <h1>Welcome back, {firstName}</h1>
+          <p>
+            Manage live Android sliders, publish app updates, and monitor remote content in real time.
+          </p>
+        </div>
+
+        <div className="dashboard-hero-actions">
+          <button
+            type="button"
+            className="hero-action-btn solid"
+            onClick={() => setPage?.("sliders")}
+          >
+            <Plus size={16} />
+            <span>Manage Sliders</span>
+          </button>
+          <button
+            type="button"
+            className="hero-action-btn ghost"
+            onClick={() => setPage?.("home")}
+          >
+            <ExternalLink size={15} />
+            <span>View Live Site</span>
+          </button>
         </div>
       </div>
 
+      {/* KPI STATS GRID */}
       <div className="stats-grid">
         <div className="stat-card">
-          <Image />
-          <span>Total sliders</span>
+          <div className="stat-card-top">
+            <div className="stat-icon-wrap">
+              <Image size={19} />
+            </div>
+            <span className="stat-badge">Banners</span>
+          </div>
+          <span className="stat-label">Total Sliders</span>
           <strong>{sliders.length}</strong>
+          <div className="stat-sub">
+            {activeSliders} active · {Math.max(0, sliders.length - activeSliders)} hidden
+          </div>
         </div>
+
         <div className="stat-card">
-          <CheckCircle2 />
-          <span>Active sliders</span>
+          <div className="stat-card-top">
+            <div className="stat-icon-wrap green">
+              <CheckCircle2 size={19} />
+            </div>
+            <span className="stat-badge live">Live</span>
+          </div>
+          <span className="stat-label">Active Sliders</span>
           <strong>{activeSliders}</strong>
+          <div className="stat-sub">
+            Visible on app &amp; home carousel
+          </div>
         </div>
+
         <div className="stat-card">
-          <RefreshCw />
-          <span>App Updates</span>
-          <strong>{totalUpdates} ({activeUpdates} Active)</strong>
+          <div className="stat-card-top">
+            <div className="stat-icon-wrap indigo">
+              <RefreshCw size={19} />
+            </div>
+            <span className="stat-badge">Releases</span>
+          </div>
+          <span className="stat-label">App Updates</span>
+          <strong>{totalUpdates}</strong>
+          <div className="stat-sub">
+            {activeUpdates} active release{activeUpdates === 1 ? "" : "s"}
+          </div>
         </div>
+
         <div className="stat-card">
-          <Eye />
-          <span>Latest Release</span>
-          <strong>v{latestVersion}</strong>
+          <div className="stat-card-top">
+            <div className="stat-icon-wrap amber">
+              <Tag size={19} />
+            </div>
+            <span className="stat-badge">Latest</span>
+          </div>
+          <span className="stat-label">Current Version</span>
+          <strong>{latestRelease ? `v${latestRelease.version}` : "—"}</strong>
+          <div className="stat-sub">
+            {latestRelease?.releaseDate || "No release published yet"}
+          </div>
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginTop: "20px" }} className="dashboard-grid-two-col">
-        {/* SLIDER PREVIEW */}
-        <div className="dashboard-preview" style={{ marginTop: 0 }}>
+      {/* QUICK ACTIONS */}
+      <div className="quick-actions-grid">
+        <button
+          type="button"
+          className="quick-action-card"
+          onClick={() => setPage?.("sliders")}
+        >
+          <div className="quick-action-icon">
+            <Image size={19} />
+          </div>
+          <div>
+            <strong>Sliders</strong>
+            <span>Add, reorder, or toggle banners</span>
+          </div>
+          <ArrowRight size={16} className="quick-action-arrow" />
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-card"
+          onClick={() => setPage?.("updates")}
+        >
+          <div className="quick-action-icon">
+            <RefreshCw size={19} />
+          </div>
+          <div>
+            <strong>Updates</strong>
+            <span>Publish APKs and patch notes</span>
+          </div>
+          <ArrowRight size={16} className="quick-action-arrow" />
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-card"
+          onClick={() => setPage?.("settings")}
+        >
+          <div className="quick-action-icon">
+            <Settings size={19} />
+          </div>
+          <div>
+            <strong>Settings</strong>
+            <span>Verify admin role &amp; UID</span>
+          </div>
+          <ArrowRight size={16} className="quick-action-arrow" />
+        </button>
+      </div>
+
+      {/* MAIN TWO-COLUMN CONTENT */}
+      <div className="dashboard-grid-two-col">
+        {/* LIVE SLIDER PREVIEW */}
+        <div className="dashboard-panel">
           <div className="section-title">
             <div>
-              <h2>Live slider preview</h2>
-              <p>These are the banners currently marked active.</p>
+              <h2>Live Slider Preview</h2>
+              <p>Banners currently active on the website and Android app.</p>
             </div>
+            <button
+              type="button"
+              className="panel-link-btn"
+              onClick={() => setPage?.("sliders")}
+            >
+              <span>Manage</span>
+              <ArrowRight size={13} />
+            </button>
           </div>
 
-          <div className="preview-grid" style={{ gridTemplateColumns: "1fr", marginTop: "15px" }}>
-            {sliders.filter(s => s.active).map((slider) => (
+          <div className="preview-grid">
+            {activeSlidersList.slice(0, 4).map((slider) => (
               <div className="preview-item" key={slider.id}>
-                <img src={slider.imageUrl} alt={slider.title} />
-                <div>
-                  <strong>{slider.title || "Untitled"}</strong>
-                  <span>Position {slider.position}</span>
+                <div className="preview-item-media">
+                  <img src={slider.imageUrl} alt={slider.title || "Slider banner"} />
+                  <span className="preview-pos-badge">Position {slider.position}</span>
+                </div>
+                <div className="preview-item-body">
+                  <div style={{ minWidth: 0 }}>
+                    <strong>{slider.title || "Untitled banner"}</strong>
+                    <span className="preview-desc">
+                      {slider.description || "Active remote slider"}
+                    </span>
+                  </div>
+                  <span className="status on">Active</span>
                 </div>
               </div>
             ))}
-            {!activeSliders && <div className="empty-state">No active sliders.</div>}
+
+            {!activeSliders && (
+              <div className="empty-state">
+                No active sliders right now. Open Sliders to publish your first banner.
+              </div>
+            )}
           </div>
         </div>
 
-        {/* UPDATES SUMMARY */}
-        <div className="dashboard-preview" style={{ marginTop: 0 }}>
+        {/* RECENT RELEASES */}
+        <div className="dashboard-panel">
           <div className="section-title">
             <div>
-              <h2>Recent releases</h2>
-              <p>The latest updates registered in the database.</p>
+              <h2>Recent Releases</h2>
+              <p>Latest app versions registered in Firebase Realtime Database.</p>
             </div>
+            <button
+              type="button"
+              className="panel-link-btn"
+              onClick={() => setPage?.("updates")}
+            >
+              <span>Manage</span>
+              <ArrowRight size={13} />
+            </button>
           </div>
 
-          <div style={{ display: "grid", gap: "12px", marginTop: "15px" }}>
-            {updates.slice(0, 5).map((update) => (
-              <div key={update.id} style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid #242529",
-                background: "#ffffff"
-              }}>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <strong style={{ fontSize: "13px" }}>{update.title || "Moco Player"}</strong>
-                    <span className="version-pill" style={{ padding: "2px 6px", fontSize: "10px" }}>v{update.version}</span>
+          <div className="release-feed">
+            {updates.slice(0, 6).map((update) => (
+              <div className="release-feed-item" key={update.id}>
+                <div className="release-feed-left">
+                  <div className="release-feed-icon">
+                    <Package size={18} />
                   </div>
-                  <span style={{ fontSize: "11px", color: "#70727a", display: "block", marginTop: "3px" }}>
-                    Released: {update.releaseDate || "No date"} · Size: {update.fileSize || "Unknown"}
-                  </span>
+                  <div className="release-feed-info">
+                    <div className="release-feed-title">
+                      <strong>{update.title || "Moco Player"}</strong>
+                      <span className="version-pill">v{update.version}</span>
+                    </div>
+                    <span className="release-feed-meta">
+                      {update.releaseDate || "No date"} · {update.fileSize || "Unknown size"}
+                    </span>
+                  </div>
                 </div>
                 <span className={update.active !== false ? "status on" : "status off"}>
                   {update.active !== false ? "Active" : "Disabled"}
                 </span>
               </div>
             ))}
-            {totalUpdates === 0 && <div className="empty-state">No updates found.</div>}
+
+            {totalUpdates === 0 && (
+              <div className="empty-state">
+                No updates found yet. Open Updates to register a new release.
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

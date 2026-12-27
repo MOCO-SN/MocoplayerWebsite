@@ -206,6 +206,7 @@ export default function App() {
       <Sidebar
         page={page}
         setPage={setPage}
+        user={user}
         onLogout={() => {
           logout();
           setPage("home");
@@ -222,30 +223,47 @@ export default function App() {
         =================================================== */}
 
         <header className="topbar">
-          <div className="mobile-brand">
-            <img src="/mocoplayer.png" alt="Moco Player" className="mobile-logo" />
-            <span>Moco Manager</span>
+          <div className="topbar-left">
+            <div className="mobile-brand">
+              <img src="/mocoplayer.png" alt="Moco Player" className="mobile-logo" />
+              <span>Moco Manager</span>
+            </div>
+            <div className="topbar-breadcrumb">
+              <span className="topbar-root">Manager</span>
+              <span className="topbar-sep">/</span>
+              <span className="topbar-crumb">{page}</span>
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-            <button
-              onClick={() => setPage("home")}
-              className="secondary"
-              style={{ padding: "6px 12px", minHeight: "auto", fontSize: "12px", borderRadius: "8px" }}
-            >
-              Home Page
-            </button>
-            <button
-              onClick={() => setPage("privacy")}
-              className="secondary"
-              style={{ padding: "6px 12px", minHeight: "auto", fontSize: "12px", borderRadius: "8px" }}
-            >
-              Privacy Policy
-            </button>
+          <div className="topbar-right">
+            <nav className="topbar-quick-nav" aria-label="Quick links">
+              <button
+                type="button"
+                onClick={() => setPage("home")}
+                className="topbar-link-btn"
+              >
+                Live Site
+              </button>
+            </nav>
+
             <div className="connection">
               <span className="connection-dot" />
-              Firebase realtime
+              Live
             </div>
+
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user.displayName || "Admin"}
+                title={user.email || "Signed in"}
+                className="topbar-avatar"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="topbar-avatar-fallback" title={user?.email || "Admin"}>
+                {(user?.displayName || user?.email || "A").charAt(0).toUpperCase()}
+              </div>
+            )}
           </div>
         </header>
 
@@ -260,6 +278,8 @@ export default function App() {
             <Dashboard
               sliders={sliders}
               updates={updates}
+              user={user}
+              setPage={setPage}
             />
           )}
 
