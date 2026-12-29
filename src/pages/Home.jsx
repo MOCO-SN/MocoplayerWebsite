@@ -534,13 +534,13 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
           </div>
 
           <div className="policy-section contact-section">
-            <h2>5. Contact &amp; Inquiries</h2>
+            <h2>5. Contact Us</h2>
             <div className="contact-card">
               <Mail size={18} />
               <div>
                 <strong>Support &amp; Inquiries</strong>
                 <p>
-                  Email: <a href="mailto:support@mocoplayer.com">support@mocoplayer.com</a>
+                  Email: <a href="mailto:mocoplayer@mocosn.in">mocoplayer@mocosn.in</a>
                 </p>
               </div>
             </div>

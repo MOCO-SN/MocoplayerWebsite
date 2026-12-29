@@ -66,11 +66,12 @@ export default function Footer({
           {/* ACTIONS */}
           <div className="footer-actions">
             <a
-              href="mailto:support@mocoplayer.com"
+              href="mailto:mocoplayer@mocosn.in"
               className="footer-mail-link"
+              title="Contact Us: mocoplayer@mocosn.in"
             >
               <Mail size={14} />
-              <span>Support</span>
+              <span>mocoplayer@mocosn.in</span>
             </a>
 
             <button
