@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  FlaskConical,
   Home,
   Image,
   LayoutDashboard,
@@ -29,6 +30,11 @@ export default function Sidebar({ page, setPage, onLogout, user }) {
       id: "updates",
       label: "Updates",
       icon: RefreshCw,
+    },
+    {
+      id: "beta",
+      label: "Beta",
+      icon: FlaskConical,
     },
     {
       id: "settings",

@@ -15,6 +15,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Dashboard from "./pages/Dashboard";
 import Sliders from "./pages/Sliders";
 import Updates from "./pages/Updates";
+import BetaTesters from "./pages/BetaTesters";
 import Settings from "./pages/Settings";
 
 import Sidebar from "./components/Sidebar";
@@ -216,6 +217,7 @@ export default function App() {
         setPage={setPage}
         sliders={sliders}
         updates={updates}
+        isAdmin={adminState.status === "admin"}
       />
     );
   }
@@ -373,6 +375,14 @@ export default function App() {
           {page === "updates" && (
             <Updates
               updates={updates}
+              user={user}
+            />
+          )}
+
+          {/* BETA TESTERS */}
+
+          {page === "beta" && (
+            <BetaTesters
               user={user}
             />
           )}

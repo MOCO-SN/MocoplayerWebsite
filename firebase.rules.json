@@ -29,6 +29,33 @@
       }
     },
 
+    "betaProgram": {
+      "config": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || root.child('betaTesters').child(auth.uid).child('status').val() == 'approved')",
+        ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'"
+      }
+    },
+
+    "betaTesters": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || (auth.uid == $uid && newData.child('uid').val() == auth.uid && newData.child('status').val() == 'pending' && (!data.exists() || data.child('status').val() != 'approved')))",
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "email": {
+          ".validate": "newData.isString()"
+        },
+        "displayName": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() == 'pending' || newData.val() == 'approved' || newData.val() == 'rejected')"
+        }
+      }
+    },
+
     "apps": {
       ".read": true,
       ".write": true,

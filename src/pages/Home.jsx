@@ -21,12 +21,22 @@ import {
   Sparkles,
   LogIn,
   LayoutDashboard,
+  FlaskConical,
+  Clock,
+  Lock,
+  XCircle,
 } from "lucide-react";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
+import { loginWithGoogle } from "../firebase/auth";
+import {
+  applyForBetaProgram,
+  subscribeBetaConfig,
+  subscribeMyBetaStatus,
+} from "../firebase/beta";
 import "./Home.css";
 
-export default function Home({ user, setPage, sliders = [], updates = [] }) {
+export default function Home({ user, setPage, sliders = [], updates = [], isAdmin = false }) {
   const activeSliders = sliders.filter((s) => s.active);
   const activeUpdates = updates.filter((u) => u.active !== false);
   const latestRelease = activeUpdates[0];
@@ -34,6 +44,13 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
 
   const [activeTab, setActiveTab] = useState("home");
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [betaProfile, setBetaProfile] = useState(null);
+  const [betaConfig, setBetaConfig] = useState(null);
+  const [betaDeviceNote, setBetaDeviceNote] = useState("");
+  const [betaBusy, setBetaBusy] = useState(false);
+  const [betaFeedback, setBetaFeedback] = useState("");
+
+  const hasBetaAccess = isAdmin || betaProfile?.status === "approved";
 
   const scrollToTab = (tabId) => {
     setActiveTab(tabId);
@@ -48,7 +65,7 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
   };
 
   useEffect(() => {
-    const sectionIds = ["features", "download", "changelog", "privacy"];
+    const sectionIds = ["features", "download", "beta", "changelog", "privacy"];
     const onScroll = () => {
       const scrollPos = window.scrollY + 140;
       let current = "home";
@@ -80,6 +97,57 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
     return () => clearInterval(interval);
   }, [activeSliders.length]);
 
+  useEffect(() => {
+    if (!user?.uid) {
+      setBetaProfile(null);
+      return;
+    }
+    const unsub = subscribeMyBetaStatus(
+      user.uid,
+      (profile) => setBetaProfile(profile),
+      (err) => console.error("Beta profile check failed:", err)
+    );
+    return unsub;
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid || !hasBetaAccess) {
+      setBetaConfig(null);
+      return;
+    }
+    const unsub = subscribeBetaConfig(
+      (cfg) => setBetaConfig(cfg),
+      () => setBetaConfig(null)
+    );
+    return unsub;
+  }, [user?.uid, hasBetaAccess]);
+
+  const handleBetaGoogleSignIn = async () => {
+    setBetaFeedback("");
+    try {
+      setBetaBusy(true);
+      await loginWithGoogle();
+    } catch (err) {
+      setBetaFeedback(err?.message || "Google Sign-In failed. Please try again.");
+    } finally {
+      setBetaBusy(false);
+    }
+  };
+
+  const handleBetaSignup = async (e) => {
+    e.preventDefault();
+    setBetaFeedback("");
+    try {
+      setBetaBusy(true);
+      await applyForBetaProgram(user, betaDeviceNote);
+      setBetaFeedback("You are signed up for the Beta Program! Access unlocks once approved.");
+    } catch (err) {
+      setBetaFeedback(err?.message || "Unable to submit beta signup.");
+    } finally {
+      setBetaBusy(false);
+    }
+  };
+
   const prevSlide = () => {
     if (activeSliders.length === 0) return;
     setCurrentSlide((prev) => (prev - 1 + activeSliders.length) % activeSliders.length);
@@ -106,6 +174,7 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
         activeSection={activeTab}
         onNavigateSection={scrollToTab}
         showUpdates={activeUpdates.length > 0}
+        isAdmin={isAdmin}
       />
 
       {/* =====================================================
@@ -382,6 +451,155 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
       </section>
 
       {/* =====================================================
+          BETA TESTER SECTION (Gated for signed-up testers)
+      ===================================================== */}
+      <section id="beta" className="home-beta-section">
+        <div className="section-header">
+          <span className="eyebrow">BETA PROGRAM</span>
+          <h2>Beta Tester Access</h2>
+          <p>
+            Only accounts signed up and approved for the Moco Player Beta Program can access the private beta APK link.
+          </p>
+        </div>
+
+        <div className="beta-portal-card">
+          {!user ? (
+            <div className="beta-gate-box">
+              <div className="beta-gate-icon">
+                <Lock size={26} />
+              </div>
+              <h3>Sign in to Join the Beta Program</h3>
+              <p>
+                Sign in with your Google account to register as a beta tester. Once approved, your exclusive beta download link appears right here.
+              </p>
+              <button
+                type="button"
+                className="dock-btn primary cta"
+                onClick={handleBetaGoogleSignIn}
+                disabled={betaBusy}
+              >
+                <LogIn size={17} />
+                <span>{betaBusy ? "Signing in..." : "Sign in with Google for Beta"}</span>
+              </button>
+              {betaFeedback && <p className="beta-feedback error">{betaFeedback}</p>}
+            </div>
+          ) : hasBetaAccess ? (
+            <div className="beta-unlocked-box">
+              <div className="beta-unlocked-top">
+                <span className="beta-badge approved">
+                  <CheckCircle2 size={14} />
+                  <span>{isAdmin ? "Admin · Beta Access" : "Approved Beta Tester"}</span>
+                </span>
+                {betaConfig?.version && (
+                  <span className="version-pill">v{betaConfig.version}</span>
+                )}
+              </div>
+
+              <h3>{betaConfig?.title || "Moco Player Beta Build"}</h3>
+              <p className="beta-signed-account">
+                Signed in as <strong>{user.email || user.displayName}</strong>
+              </p>
+
+              {betaConfig?.enabled === false ? (
+                <div className="beta-empty-build">
+                  <Clock size={20} />
+                  <span>The beta channel is currently paused. Check back soon for the next test build.</span>
+                </div>
+              ) : betaConfig?.apkUrl ? (
+                <>
+                  {betaConfig.notes && (
+                    <div className="beta-notes-box">
+                      <h4>Beta Testing Notes</h4>
+                      <p>{betaConfig.notes}</p>
+                    </div>
+                  )}
+
+                  <div className="release-meta-row">
+                    <div className="meta-item">
+                      <span className="meta-label">Release Date</span>
+                      <span className="meta-val">{betaConfig.releaseDate || "Latest"}</span>
+                    </div>
+                    <div className="meta-item">
+                      <span className="meta-label">File Size</span>
+                      <span className="meta-val">{betaConfig.fileSize || "APK"}</span>
+                    </div>
+                    <div className="meta-item">
+                      <span className="meta-label">Channel</span>
+                      <span className="meta-val">Beta</span>
+                    </div>
+                  </div>
+
+                  <a
+                    href={betaConfig.apkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="dock-btn primary download-action"
+                  >
+                    <Download size={19} />
+                    <span>Download Beta APK{betaConfig.version ? ` (v${betaConfig.version})` : ""}</span>
+                  </a>
+                </>
+              ) : (
+                <div className="beta-empty-build">
+                  <FlaskConical size={20} />
+                  <span>Your beta access is active. No beta APK link has been published yet.</span>
+                </div>
+              )}
+            </div>
+          ) : betaProfile?.status === "pending" ? (
+            <div className="beta-gate-box">
+              <div className="beta-gate-icon pending">
+                <Clock size={26} />
+              </div>
+              <span className="beta-badge pending">Pending Approval</span>
+              <h3>Beta Application Received</h3>
+              <p>
+                Account <strong>{user.email}</strong> is signed up for the Beta Program. Once approved by an admin, the private beta download link will unlock in this tab.
+              </p>
+            </div>
+          ) : (
+            <form className="beta-signup-form" onSubmit={handleBetaSignup}>
+              <div className="beta-gate-icon">
+                {betaProfile?.status === "rejected" ? <XCircle size={26} /> : <FlaskConical size={26} />}
+              </div>
+              {betaProfile?.status === "rejected" ? (
+                <>
+                  <span className="beta-badge rejected">Not Approved</span>
+                  <h3>Beta Request Not Approved</h3>
+                  <p>You can update your device details below and re-apply for the Beta Program.</p>
+                </>
+              ) : (
+                <>
+                  <h3>Sign Up for Moco Player Beta</h3>
+                  <p>
+                    Signed in as <strong>{user.email || user.displayName}</strong>. Submit your request below to get access to private beta builds.
+                  </p>
+                </>
+              )}
+
+              <div className="beta-input-group">
+                <label htmlFor="betaDeviceInput">Device &amp; Android Version (optional)</label>
+                <input
+                  id="betaDeviceInput"
+                  type="text"
+                  placeholder="e.g. OnePlus 12 · Android 15"
+                  value={betaDeviceNote}
+                  onChange={(e) => setBetaDeviceNote(e.target.value)}
+                />
+              </div>
+
+              <button type="submit" className="dock-btn primary cta" disabled={betaBusy}>
+                <FlaskConical size={17} />
+                <span>{betaBusy ? "Submitting..." : "Sign Up for Beta Program"}</span>
+              </button>
+
+              {betaFeedback && <p className="beta-feedback">{betaFeedback}</p>}
+            </form>
+          )}
+        </div>
+      </section>
+
+      {/* =====================================================
           VERSION HISTORY
       ===================================================== */}
       {previousReleases.length > 0 && (
@@ -557,6 +775,29 @@ export default function Home({ user, setPage, sliders = [], updates = [] }) {
         onNavigateSection={scrollToTab}
         showUpdates={activeUpdates.length > 0}
       />
+
+      {/* =====================================================
+          MOBILE BOTTOM NAVIGATION (Phones)
+      ===================================================== */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile bottom navigation">
+        {[
+          { id: "home", label: "Home", icon: Smartphone },
+          { id: "features", label: "Features", icon: SlidersIcon },
+          { id: "download", label: "Download", icon: Download },
+          { id: "beta", label: "Beta", icon: FlaskConical },
+          { id: "privacy", label: "Privacy", icon: Shield },
+        ].map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`mobile-bottom-nav-item ${activeTab === id ? "active" : ""}`}
+            onClick={() => scrollToTab(id)}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

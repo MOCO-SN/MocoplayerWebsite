@@ -53,6 +53,9 @@ export default function Footer({
             <button type="button" onClick={() => handleNav("download")}>
               Download
             </button>
+            <button type="button" onClick={() => handleNav("beta")}>
+              Beta
+            </button>
             {showUpdates && (
               <button type="button" onClick={() => handleNav("changelog")}>
                 Updates

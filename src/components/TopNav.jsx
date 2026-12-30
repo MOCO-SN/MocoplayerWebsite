@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Download,
+  FlaskConical,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -20,6 +21,7 @@ export default function TopNav({
   onNavigateSection,
   showUpdates = true,
   isPrivacyPage = false,
+  isAdmin = false,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -35,6 +37,7 @@ export default function TopNav({
     { id: "home", label: "Home", icon: Smartphone },
     { id: "features", label: "Features", icon: SlidersIcon },
     { id: "download", label: "Download", icon: Download },
+    { id: "beta", label: "Beta", icon: FlaskConical },
     ...(showUpdates
       ? [{ id: "changelog", label: "Updates", icon: RefreshCw }]
       : []),
@@ -121,14 +124,25 @@ export default function TopNav({
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setPage("dashboard")}
-                  className="topnav-btn primary"
-                >
-                  <LayoutDashboard size={15} />
-                  <span>Dashboard</span>
-                </button>
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => setPage("dashboard")}
+                    className="topnav-btn primary"
+                  >
+                    <LayoutDashboard size={15} />
+                    <span>Dashboard</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick("beta")}
+                    className="topnav-btn primary"
+                  >
+                    <FlaskConical size={15} />
+                    <span>Beta</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -195,17 +209,28 @@ export default function TopNav({
 
             {user ? (
               <>
-                <button
-                  type="button"
-                  className="topnav-mobile-item"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setPage("dashboard");
-                  }}
-                >
-                  <LayoutDashboard size={17} />
-                  <span>Dashboard</span>
-                </button>
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    className="topnav-mobile-item"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setPage("dashboard");
+                    }}
+                  >
+                    <LayoutDashboard size={17} />
+                    <span>Dashboard</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="topnav-mobile-item"
+                    onClick={() => handleNavClick("beta")}
+                  >
+                    <FlaskConical size={17} />
+                    <span>Beta Program</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="topnav-mobile-item danger"
