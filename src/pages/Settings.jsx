@@ -221,22 +221,18 @@ export default function Settings({ user }) {
     "sliders": {
       ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
+      ".indexOn": ["position"],
       "$sliderId": {
         ".validate": "newData.hasChildren(['imageUrl', 'active', 'position'])",
-        "imageUrl": {
-          ".validate": "newData.isString()"
-        },
-        "active": {
-          ".validate": "newData.isBoolean()"
-        },
-        "position": {
-          ".validate": "newData.isNumber()"
-        }
+        "imageUrl": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "active": { ".validate": "newData.isBoolean()" },
+        "position": { ".validate": "newData.isNumber()" }
       }
     },
     "updates": {
       ".read": true,
-      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'"
+      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
+      ".indexOn": ["updatedAt", "createdAt", "active"]
     },
     "admins": {
       "$uid": {
@@ -244,9 +240,32 @@ export default function Settings({ user }) {
         ".write": false
       }
     },
+    "betaProgram": {
+      "config": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || root.child('betaTesters').child(auth.uid).child('status').val() == 'approved')",
+        ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'"
+      }
+    },
+    "betaTesters": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
+      ".indexOn": ["status", "requestedAt", "updatedAt"],
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || (auth.uid == $uid && newData.child('uid').val() == auth.uid && newData.child('status').val() == 'pending' && (!data.exists() || data.child('status').val() != 'approved')))"
+      }
+    },
     "apps": {
       ".read": true,
-      ".write": true
+      ".indexOn": ["category", "createdAt", "updatedAt", "likes", "views"]
+    },
+    "bugReports": {
+      ".read": true,
+      ".indexOn": ["status", "createdAt", "severity", "type"]
+    },
+    "patches": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
+      ".indexOn": ["version", "updatedAt"]
     }
   }
 }`}
