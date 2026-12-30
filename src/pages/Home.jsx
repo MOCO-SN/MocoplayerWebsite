@@ -36,7 +36,14 @@ import {
 } from "../firebase/beta";
 import "./Home.css";
 
-export default function Home({ user, setPage, sliders = [], updates = [], isAdmin = false }) {
+export default function Home({
+  user,
+  setPage,
+  sliders = [],
+  updates = [],
+  isAdmin = false,
+  isBetaDeveloper = false,
+}) {
   const activeSliders = sliders.filter((s) => s.active);
   const activeUpdates = updates.filter((u) => u.active !== false);
   const latestRelease = activeUpdates[0];
@@ -175,6 +182,7 @@ export default function Home({ user, setPage, sliders = [], updates = [], isAdmi
         onNavigateSection={scrollToTab}
         showUpdates={activeUpdates.length > 0}
         isAdmin={isAdmin}
+        isBetaDeveloper={isBetaDeveloper}
       />
 
       {/* =====================================================

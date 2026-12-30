@@ -8,7 +8,6 @@ import {
   Loader2,
   Database,
   Cloud,
-  FileCode,
   AlertTriangle
 } from "lucide-react";
 import { get, ref, update } from "firebase/database";
@@ -141,9 +140,8 @@ export default function Settings({ user }) {
             className="primary"
             onClick={testWritePermission}
             disabled={testing || !user}
-            style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", padding: "8px 14px" }}
           >
-            {testing ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <Database size={14} />}
+            {testing ? <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> : <Database size={15} />}
             <span>{testing ? "Checking..." : "Verify Admin Access"}</span>
           </button>
         </div>
@@ -194,82 +192,6 @@ export default function Settings({ user }) {
         <div className="settings-note">
           Never put your Cloudinary API Secret in this React application. Use an unsigned upload preset for direct browser uploads, or move signing/deletion operations to a trusted backend.
         </div>
-      </div>
-
-      {/* DATABASE RULES GUIDE */}
-      <div className="settings-card">
-        <h2>
-          <FileCode size={20} style={{ verticalAlign: "middle", marginRight: "8px", color: "var(--color-primary)" }} />
-          Active Firebase Database Rules
-        </h2>
-        <p style={{ fontSize: "13px", color: "var(--color-text-muted)", margin: "8px 0 16px" }}>
-          Your Realtime Database rules require authenticated users with <code>role: &quot;admin&quot;</code> under <code>/admins/&lt;uid&gt;</code> to modify sliders and updates:
-        </p>
-
-        <pre style={{
-          background: "#0f172a",
-          color: "#f8fafc",
-          padding: "16px",
-          borderRadius: "14px",
-          fontSize: "12px",
-          lineHeight: "1.6",
-          overflowX: "auto",
-          fontFamily: "monospace"
-        }}>
-{`{
-  "rules": {
-    "sliders": {
-      ".read": true,
-      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
-      ".indexOn": ["position"],
-      "$sliderId": {
-        ".validate": "newData.hasChildren(['imageUrl', 'active', 'position'])",
-        "imageUrl": { ".validate": "newData.isString() && newData.val().length > 0" },
-        "active": { ".validate": "newData.isBoolean()" },
-        "position": { ".validate": "newData.isNumber()" }
-      }
-    },
-    "updates": {
-      ".read": true,
-      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
-      ".indexOn": ["updatedAt", "createdAt", "active"]
-    },
-    "admins": {
-      "$uid": {
-        ".read": "auth != null && auth.uid == $uid",
-        ".write": false
-      }
-    },
-    "betaProgram": {
-      "config": {
-        ".read": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || root.child('betaTesters').child(auth.uid).child('status').val() == 'approved')",
-        ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'"
-      }
-    },
-    "betaTesters": {
-      ".read": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
-      ".indexOn": ["status", "requestedAt", "updatedAt"],
-      "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).child('role').val() == 'admin')",
-        ".write": "auth != null && (root.child('admins').child(auth.uid).child('role').val() == 'admin' || (auth.uid == $uid && newData.child('uid').val() == auth.uid && newData.child('status').val() == 'pending' && (!data.exists() || data.child('status').val() != 'approved')))"
-      }
-    },
-    "apps": {
-      ".read": true,
-      ".indexOn": ["category", "createdAt", "updatedAt", "likes", "views"]
-    },
-    "bugReports": {
-      ".read": true,
-      ".indexOn": ["status", "createdAt", "severity", "type"]
-    },
-    "patches": {
-      ".read": true,
-      ".write": "auth != null && root.child('admins').child(auth.uid).child('role').val() == 'admin'",
-      ".indexOn": ["version", "updatedAt"]
-    }
-  }
-}`}
-        </pre>
       </div>
     </>
   );

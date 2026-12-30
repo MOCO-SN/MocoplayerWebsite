@@ -22,7 +22,9 @@ export default function TopNav({
   showUpdates = true,
   isPrivacyPage = false,
   isAdmin = false,
+  isBetaDeveloper = false,
 }) {
+  const canOpenDashboard = isAdmin || isBetaDeveloper;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -124,14 +126,14 @@ export default function TopNav({
                   </span>
                 </div>
 
-                {isAdmin ? (
+                {canOpenDashboard ? (
                   <button
                     type="button"
-                    onClick={() => setPage("dashboard")}
+                    onClick={() => setPage(isAdmin ? "dashboard" : "beta-releases")}
                     className="topnav-btn primary"
                   >
                     <LayoutDashboard size={15} />
-                    <span>Dashboard</span>
+                    <span>{isAdmin ? "Dashboard" : "Beta Portal"}</span>
                   </button>
                 ) : (
                   <button
@@ -209,17 +211,17 @@ export default function TopNav({
 
             {user ? (
               <>
-                {isAdmin ? (
+                {canOpenDashboard ? (
                   <button
                     type="button"
                     className="topnav-mobile-item"
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      setPage("dashboard");
+                      setPage(isAdmin ? "dashboard" : "beta-releases");
                     }}
                   >
                     <LayoutDashboard size={17} />
-                    <span>Dashboard</span>
+                    <span>{isAdmin ? "Dashboard" : "Beta Portal"}</span>
                   </button>
                 ) : (
                   <button

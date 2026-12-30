@@ -7,6 +7,7 @@ import { auth } from "./firebase/firebase";
 import { db } from "./firebase/firebase";
 
 import { logout } from "./firebase/auth";
+import { subscribeMyBetaStatus } from "./firebase/beta";
 import { subscribeSliders } from "./firebase/sliders";
 
 import Home from "./pages/Home";
@@ -16,6 +17,8 @@ import Dashboard from "./pages/Dashboard";
 import Sliders from "./pages/Sliders";
 import Updates from "./pages/Updates";
 import BetaTesters from "./pages/BetaTesters";
+import BetaReleases from "./pages/BetaReleases";
+import BugReports from "./pages/BugReports";
 import Settings from "./pages/Settings";
 
 import Sidebar from "./components/Sidebar";
@@ -32,6 +35,9 @@ export default function App() {
   const [adminState, setAdminState] = useState({
     status: "idle", // "idle" | "checking" | "admin" | "denied"
     error: "",
+  });
+  const [betaState, setBetaState] = useState({
+    status: "idle", // "idle" | "checking" | "approved" | "none"
   });
   const [adminCheckKey, setAdminCheckKey] = useState(0);
 
@@ -113,6 +119,32 @@ export default function App() {
 
     return unsubscribe;
   }, [user, adminCheckKey]);
+
+  /* =========================================================
+     BETA DEVELOPER ROLE SUBSCRIPTION
+  ========================================================= */
+
+  useEffect(() => {
+    if (!user?.uid) {
+      setBetaState({ status: "idle" });
+      return;
+    }
+
+    setBetaState({ status: "checking" });
+    const unsubscribe = subscribeMyBetaStatus(
+      user.uid,
+      (profile) => {
+        setBetaState({
+          status: profile?.status === "approved" ? "approved" : "none",
+        });
+      },
+      () => {
+        setBetaState({ status: "none" });
+      }
+    );
+
+    return unsubscribe;
+  }, [user?.uid, adminCheckKey]);
 
   /* =========================================================
      SLIDER REALTIME SUBSCRIPTION (Publicly accessible)
@@ -209,6 +241,9 @@ export default function App() {
      ROUTING & LAYOUT
   ========================================================= */
 
+  const isAdmin = adminState.status === "admin";
+  const isBetaDeveloper = !isAdmin && betaState.status === "approved";
+
   // Public Home Page (accessible to everyone)
   if (page === "home") {
     return (
@@ -217,7 +252,8 @@ export default function App() {
         setPage={setPage}
         sliders={sliders}
         updates={updates}
-        isAdmin={adminState.status === "admin"}
+        isAdmin={isAdmin}
+        isBetaDeveloper={isBetaDeveloper}
       />
     );
   }
@@ -242,8 +278,13 @@ export default function App() {
     return <Login onBackToHome={() => setPage("home")} />;
   }
 
-  // Wait while checking admin role
-  if (adminState.status === "checking" || adminState.status === "idle") {
+  // Wait while checking admin or beta developer role
+  if (
+    adminState.status === "checking" ||
+    adminState.status === "idle" ||
+    betaState.status === "checking" ||
+    betaState.status === "idle"
+  ) {
     return (
       <div className="loading-screen">
         <div className="loading-content">
@@ -251,15 +292,15 @@ export default function App() {
             M
           </div>
           <span>
-            Verifying admin access...
+            Verifying access...
           </span>
         </div>
       </div>
     );
   }
 
-  // Show notice only when signed-in user does not have role === "admin"
-  if (adminState.status !== "admin") {
+  // Show notice only when signed-in user is neither admin nor approved beta developer
+  if (!isAdmin && !isBetaDeveloper) {
     return (
       <AdminNotice
         user={user}
@@ -275,6 +316,21 @@ export default function App() {
     );
   }
 
+  const activePage = isBetaDeveloper
+    ? page === "bug-reports"
+      ? "bug-reports"
+      : "beta-releases"
+    : page;
+
+  const pageCrumbLabel =
+    activePage === "beta-releases"
+      ? "Beta Releases"
+      : activePage === "bug-reports"
+      ? isBetaDeveloper
+        ? "Report Bugs"
+        : "Bug Reports"
+      : activePage;
+
   return (
     <div className="app-shell">
       {/* =====================================================
@@ -282,9 +338,10 @@ export default function App() {
       ===================================================== */}
 
       <Sidebar
-        page={page}
+        page={activePage}
         setPage={setPage}
         user={user}
+        isBetaDeveloper={isBetaDeveloper}
         onLogout={() => {
           logout();
           setPage("home");
@@ -304,12 +361,12 @@ export default function App() {
           <div className="topbar-left">
             <div className="mobile-brand">
               <img src="/mocoplayer.png" alt="Moco Player" className="mobile-logo" />
-              <span>Moco Manager</span>
+              <span>{isBetaDeveloper ? "Beta Portal" : "Moco Manager"}</span>
             </div>
             <div className="topbar-breadcrumb">
-              <span className="topbar-root">Manager</span>
+              <span className="topbar-root">{isBetaDeveloper ? "Beta Portal" : "Manager"}</span>
               <span className="topbar-sep">/</span>
-              <span className="topbar-crumb">{page}</span>
+              <span className="topbar-crumb">{pageCrumbLabel}</span>
             </div>
           </div>
 
@@ -350,49 +407,76 @@ export default function App() {
         =================================================== */}
 
         <section className="content">
-          {/* DASHBOARD */}
+          {isBetaDeveloper ? (
+            <>
+              {activePage === "beta-releases" && (
+                <BetaReleases
+                  user={user}
+                  updates={updates}
+                  setPage={setPage}
+                />
+              )}
 
-          {page === "dashboard" && (
-            <Dashboard
-              sliders={sliders}
-              updates={updates}
-              user={user}
-              setPage={setPage}
-            />
-          )}
+              {activePage === "bug-reports" && (
+                <BugReports user={user} />
+              )}
+            </>
+          ) : (
+            <>
+              {/* DASHBOARD */}
 
-          {/* SLIDERS */}
+              {activePage === "dashboard" && (
+                <Dashboard
+                  sliders={sliders}
+                  updates={updates}
+                  user={user}
+                  setPage={setPage}
+                />
+              )}
 
-          {page === "sliders" && (
-            <Sliders
-              sliders={sliders}
-              user={user}
-            />
-          )}
+              {/* SLIDERS */}
 
-          {/* UPDATES */}
+              {activePage === "sliders" && (
+                <Sliders
+                  sliders={sliders}
+                  user={user}
+                />
+              )}
 
-          {page === "updates" && (
-            <Updates
-              updates={updates}
-              user={user}
-            />
-          )}
+              {/* UPDATES */}
 
-          {/* BETA TESTERS */}
+              {activePage === "updates" && (
+                <Updates
+                  updates={updates}
+                  user={user}
+                />
+              )}
 
-          {page === "beta" && (
-            <BetaTesters
-              user={user}
-            />
-          )}
+              {/* BETA TESTERS */}
 
-          {/* SETTINGS */}
+              {activePage === "beta" && (
+                <BetaTesters
+                  user={user}
+                />
+              )}
 
-          {page === "settings" && (
-            <Settings
-              user={user}
-            />
+              {/* BUG REPORTS */}
+
+              {activePage === "bug-reports" && (
+                <BugReports
+                  user={user}
+                  isAdmin={true}
+                />
+              )}
+
+              {/* SETTINGS */}
+
+              {activePage === "settings" && (
+                <Settings
+                  user={user}
+                />
+              )}
+            </>
           )}
         </section>
       </main>

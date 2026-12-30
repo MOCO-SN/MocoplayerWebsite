@@ -1461,7 +1461,7 @@ button:disabled {
 }
 
 .update-image {
-  width: 160px;
+  width: 100%;
   height: 90px;
   border-radius: 12px;
   background: var(--color-bg-subtle);
@@ -1499,9 +1499,7 @@ button:disabled {
   font-size: 15px;
   font-weight: 700;
   color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
 }
 
 .update-top p {
@@ -1586,7 +1584,8 @@ button:disabled {
 
 .update-meta {
   display: flex;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 8px 15px;
   font-size: 11.5px;
   color: var(--color-text-muted);
   font-weight: 500;
@@ -1824,29 +1823,41 @@ button:disabled {
   border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px 20px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+.setting-row > div {
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .setting-row:first-of-type {
   margin-top: 16px;
 }
 
-.setting-row strong,
-.setting-row span {
+.setting-row > div strong,
+.setting-row > div span {
   display: block;
 }
 
-.setting-row strong {
+.setting-row > div strong {
   font-size: 13.5px;
   color: var(--color-text);
   font-weight: 600;
 }
 
-.setting-row span {
+.setting-row > div span {
   color: var(--color-text-muted);
   font-size: 12.5px;
   margin-top: 4px;
+  word-break: break-word;
+}
+
+.setting-row button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* =====================================================
@@ -2219,14 +2230,39 @@ button:disabled {
     width: 105px;
   }
 
-  .slider-title-row,
-  .update-top {
+  .slider-title-row {
     display: block;
   }
 
-  .slider-title-row .status,
-  .update-top .status {
+  .slider-title-row .status {
     margin-top: 5px;
+  }
+
+  .update-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .update-image {
+    width: 100%;
+    height: 150px;
+  }
+
+  .update-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .update-actions {
+    justify-content: flex-start;
+  }
+
+  .update-actions button,
+  .update-actions a {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
   }
 
   .card-actions {

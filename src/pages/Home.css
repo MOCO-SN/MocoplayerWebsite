@@ -1892,6 +1892,26 @@
     grid-template-columns: 1fr;
   }
 
+  .changelog-timeline {
+    padding-left: 20px;
+  }
+
+  .timeline-dot {
+    left: -20px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .timeline-glass-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .timeline-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .footer-content {
     flex-direction: column;
     text-align: center;

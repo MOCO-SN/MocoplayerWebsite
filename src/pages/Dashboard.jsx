@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Bug,
   Image,
   CheckCircle2,
   RefreshCw,
@@ -150,6 +151,21 @@ export default function Dashboard({
           <div>
             <strong>Updates</strong>
             <span>Publish APKs and patch notes</span>
+          </div>
+          <ArrowRight size={16} className="quick-action-arrow" />
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-card"
+          onClick={() => setPage?.("bug-reports")}
+        >
+          <div className="quick-action-icon">
+            <Bug size={19} />
+          </div>
+          <div>
+            <strong>Bug Reports</strong>
+            <span>Review &amp; resolve tester bugs</span>
           </div>
           <ArrowRight size={16} className="quick-action-arrow" />
         </button>
